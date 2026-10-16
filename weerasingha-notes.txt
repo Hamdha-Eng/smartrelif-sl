@@ -1,2 +1,0 @@
-Found the real problem, met the client, interviewed him and gathered requirements on 15/8/2026.
-Project documentation and Gemini API integration research.
