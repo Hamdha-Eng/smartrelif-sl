@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Role {
+  role_id          Int    @id @default(autoincrement())
+  role_name        String @unique // "ADMIN" or "TEACHER"
+  role_description String?
+  users            User[]
+}
+
+model User {
+  user_id         Int           @id @default(autoincrement())
+  full_name       String
+  email           String        @unique
+  password_hash   String
+  grades_taught   String[]      // Multivalued attribute from Chen ERD
+  role_id         Int
+  role            Role          @relation(fields: [role_id], references: [role_id])
+  subjects        Subject[]     @relation("TeacherSubjects")
+  timetables      Timetable[]
+  special_duties  SpecialDuty[]
+  attendances     Attendance[]
+  reliefs_covered Relief[]      @relation("ReliefTeacher")
+  created_at      DateTime      @default(now())
+}
+
+model Subject {
+  subject_id    Int         @id @default(autoincrement())
+  subject_name  String      @unique
+  subject_group String
+  teachers      User[]      @relation("TeacherSubjects")
+  timetables    Timetable[]
+}
+
+model Class {
+  class_id   Int         @id @default(autoincrement())
+  grade      Int
+  section    String
+  timetables Timetable[]
+}
+
+model Timetable {
+  entry_id    Int      @id @default(autoincrement())
+  day_of_week String   // Monday, Tuesday, Wednesday, Thursday, Friday
+  period      Int      // 1 to 8
+  user_id     Int
+  subject_id  Int
+  class_id    Int
+  teacher     User     @relation(fields: [user_id], references: [user_id])
+  subject     Subject  @relation(fields: [subject_id], references: [subject_id])
+  class_room  Class    @relation(fields: [class_id], references: [class_id])
+  reliefs     Relief[]
+}
+
+model SpecialDuty {
+  duty_id     Int      @id @default(autoincrement())
+  date        DateTime
+  period      Int
+  description String
+  user_id     Int
+  teacher     User     @relation(fields: [user_id], references: [user_id])
+}
+
+model Attendance {
+  attendance_id Int      @id @default(autoincrement())
+  date          DateTime
+  status        String   // PRESENT, ABSENT, MORNING_HALF, AFTERNOON_HALF
+  user_id       Int
+  teacher       User     @relation(fields: [user_id], references: [user_id])
+  reliefs       Relief[]
+}
+
+model Relief {
+  relief_id     Int        @id @default(autoincrement())
+  date          DateTime
+  period        Int
+  score         Float
+  status        String     @default("ASSIGNED") // PENDING, ASSIGNED
+  attendance_id Int
+  entry_id      Int
+  user_id       Int?       // Substitute teacher covering the period
+  attendance    Attendance @relation(fields: [attendance_id], references: [attendance_id])
+  timetable     Timetable  @relation(fields: [entry_id], references: [entry_id])
+  covered_by    User?      @relation("ReliefTeacher", fields: [user_id], references: [user_id])
+}
