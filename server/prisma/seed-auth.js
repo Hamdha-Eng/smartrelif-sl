@@ -29,7 +29,7 @@ async function main() {
   const adminPasswordHash = await bcrypt.hash('SecureRelief2025#', 10);
   const teacherPasswordHash = await bcrypt.hash('Teacher2026#', 10);
 
-  // 3. Create School Admin (Matches Login UI 168745.png & Dashboard 168731.png)
+  // 3. Create School Admin 
   await prisma.user.upsert({
     where: { email: 'admin@hemamalimahavidyalaya.sch.lk' },
     update: { password_hash: adminPasswordHash },
@@ -42,7 +42,7 @@ async function main() {
     }
   });
 
-  // 4. Create Lead Teacher Ms. N. Silva (Matches Teacher UI 168755.png & 168765.png)
+  // 4. Create Lead Teacher Ms. N. Silva 
   await prisma.user.upsert({
     where: { email: 'n.silva@colombonat.lk' },
     update: { password_hash: teacherPasswordHash },
