@@ -55,7 +55,7 @@
               "    pm.expect(json.user.role).to.eql('ADMIN');",
               "    pm.collectionVariables.set('adminToken', json.token);",
               "});",
-              "pm.test('Response time is under 2000ms (NFR-01)', function () {",
+              "pm.test('Response time is under 5000ms (NFR-01)', function () {",
               "    pm.expect(pm.response.responseTime).to.be.below(5000);",
               "});"
             ]
@@ -199,7 +199,7 @@
               "    pm.expect(json.success).to.eql(true);",
               "    pm.expect(json.notifications).to.be.an('array');",
               "});",
-              "pm.test('Response time is under 2000ms (NFR-01)', function () {",
+              "pm.test('Response time is under 5000ms (NFR-01)', function () {",
               "    pm.expect(pm.response.responseTime).to.be.below(5000);",
               "});"
             ]
