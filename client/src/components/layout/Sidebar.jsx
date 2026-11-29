@@ -46,7 +46,7 @@ export default function Sidebar({ user, open, onNavigate, onLogout }) {
       aria-label="Main navigation"
     >
       <div className="flex items-center gap-3 px-6 py-5">
-        <img src="/logo.svg" alt="" className="h-10 w-10" />
+        <img src="/logo-mark.svg" alt="" className="h-10 w-auto shrink-0" />
         <div>
           <p className="text-lg font-semibold leading-tight text-primary-700">SmartRelief SL</p>
           <p className="text-xs text-slate-500">School Portal</p>
