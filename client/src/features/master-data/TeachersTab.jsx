@@ -6,6 +6,7 @@ import Avatar from '../../components/ui/Avatar';
 import StatusBadge from '../../components/ui/StatusBadge';
 import WorkloadBar from '../../components/ui/WorkloadBar';
 import Pagination from '../../components/ui/Pagination';
+import HorizontalScroller from '../../components/ui/HorizontalScroller';
 import { EmptyState } from '../../components/ui/States';
 import { useDebounce } from '../../hooks/useDebounce';
 import { paginate } from '../../utils/pagination';
@@ -96,11 +97,11 @@ export default function TeachersTab({ teachers, selectedId, onInspect, onEdit })
         {filtered.length === 0 ? (
           <EmptyState title="No teachers match these filters" message="Try a different name, or reset the department, grade and workload filters." />
         ) : view === 'table' ? (
-          <div className="overflow-x-auto">
+          <HorizontalScroller label="Teachers table (swipe sideways for more columns)">
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="bg-primary-50/60 text-xs font-semibold uppercase tracking-wide text-slate-600">
                 <tr>
-                  <th scope="col" className="px-5 py-3">Staff Member</th>
+                  <th scope="col" className="sticky left-0 z-[1] bg-primary-50 px-5 py-3 shadow-[4px_0_6px_-4px_rgba(15,23,42,0.15)]">Staff Member</th>
                   <th scope="col" className="px-4 py-3">Department &amp; Subjects</th>
                   <th scope="col" className="px-4 py-3">Grades</th>
                   <th scope="col" className="px-4 py-3">Load</th>
@@ -113,8 +114,8 @@ export default function TeachersTab({ teachers, selectedId, onInspect, onEdit })
                 {items.map((t) => {
                   const selected = t.user_id === selectedId;
                   return (
-                    <tr key={t.user_id} className={selected ? 'bg-primary-50/50' : 'hover:bg-slate-50'}>
-                      <td className="px-5 py-3.5">
+                    <tr key={t.user_id} className={`group ${selected ? 'bg-primary-50' : 'hover:bg-slate-50'}`}>
+                      <td className={`sticky left-0 z-[1] px-5 py-3.5 shadow-[4px_0_6px_-4px_rgba(15,23,42,0.15)] ${selected ? 'bg-primary-50' : 'bg-white group-hover:bg-slate-50'}`}>
                         <div className="flex items-center gap-3">
                           <Avatar name={t.full_name} highlighted={selected} />
                           <div>
@@ -154,7 +155,7 @@ export default function TeachersTab({ teachers, selectedId, onInspect, onEdit })
                 })}
               </tbody>
             </table>
-          </div>
+          </HorizontalScroller>
         ) : (
           <ul className="grid gap-4 p-4 sm:grid-cols-2 2xl:grid-cols-3">
             {items.map((t) => (
