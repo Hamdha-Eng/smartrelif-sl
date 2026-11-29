@@ -66,3 +66,10 @@ export function lastSchoolDay(date = new Date()) {
   while (!isSchoolDay(d)) d.setDate(d.getDate() - 1);
   return d;
 }
+
+/** Next (+1) or previous (-1) school day, skipping weekends. */
+export function shiftSchoolDay(date, direction) {
+  let d = addDays(date, direction);
+  while (!isSchoolDay(d)) d = addDays(d, direction);
+  return d;
+}
