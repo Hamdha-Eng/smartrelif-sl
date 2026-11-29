@@ -7,7 +7,7 @@
  * identical on every reload, which makes screenshots and testing repeatable.
  */
 import { SCHOOL_DAYS, PERIODS, TEACHING_LOAD_CAP, ATTENDANCE_STATUS, RELIEF_WEEKLY_CAP } from '../constants/schedule';
-import { addDays, startOfWeek, lastSchoolDay, dayName, isSchoolDay } from '../utils/dates';
+import { addDays, startOfWeek, lastSchoolDay, dayName } from '../utils/dates';
 
 const SUBJECTS = [
   ['Mathematics', 'Core'], ['Science', 'Core'], ['English', 'Languages'], ['Sinhala', 'Languages'],
@@ -126,11 +126,9 @@ export function createMockDatabase(referenceDate = new Date()) {
     }
   }
 
-  // Attendance + relief history for the last four weeks plus the current week
-  // so far (the Reports screen, SRSL-72, needs a month of data).
+  // Attendance + relief history for each school day of the current week so far.
   // The latest school day uses fixed absences (like the designs); earlier days
-  // pick absent teachers at random, more on Mondays and fewer on Fridays so the
-  // weekday chart has a realistic shape. Every lesson an absent teacher misses
+  // pick three absent teachers at random. Every lesson an absent teacher misses
   // is covered by a free colleague who is under the weekly relief cap.
   const schoolDay = lastSchoolDay(referenceDate);
   const weekStart = startOfWeek(schoolDay);
@@ -147,21 +145,15 @@ export function createMockDatabase(referenceDate = new Date()) {
   };
   const attendances = [];
   const reliefs = [];
-  const ABSENCES_BY_DAY = { Monday: 5, Tuesday: 3, Wednesday: 3, Thursday: 2, Friday: 2 };
-  const historyStart = addDays(weekStart, -28);
-  let weeklyCount = {};
-  const reliefBusy = new Set(); // "user:date:period" for relief cover already given
+  const weeklyCount = Object.fromEntries(teachers.map((t) => [t.user_id, 0]));
 
-  for (let date = new Date(historyStart); date <= schoolDay; date = addDays(date, 1)) {
-    if (!isSchoolDay(date)) continue;
+  for (let date = new Date(weekStart); date <= schoolDay; date = addDays(date, 1)) {
     const day = dayName(date);
-    if (day === 'Monday') weeklyCount = Object.fromEntries(teachers.map((t) => [t.user_id, 0]));
     const isLatest = date.getTime() === schoolDay.getTime();
     let leave = FIXED_LEAVE;
     if (!isLatest) {
       leave = {};
-      const count = ABSENCES_BY_DAY[day] + (rand() < 0.5 ? 0 : 1);
-      shuffle(teachers).slice(0, count).forEach((t) => { leave[t.user_id] = ATTENDANCE_STATUS.ABSENT; });
+      shuffle(teachers).slice(0, 3).forEach((t) => { leave[t.user_id] = ATTENDANCE_STATUS.ABSENT; });
     }
     for (const t of teachers) {
       const status = leave[t.user_id] ?? ATTENDANCE_STATUS.PRESENT;
@@ -185,12 +177,11 @@ export function createMockDatabase(referenceDate = new Date()) {
           return;
         }
         const candidates = teachers.filter(
-          (c) => !leave[c.user_id] && weeklyCount[c.user_id] < RELIEF_WEEKLY_CAP && !busy.has(`${c.user_id}:${day}:${entry.period}`) &&
-            !reliefBusy.has(`${c.user_id}:${date.toISOString()}:${entry.period}`),
+          (c) => !leave[c.user_id] && weeklyCount[c.user_id] < RELIEF_WEEKLY_CAP && !busy.has(`${c.user_id}:${day}:${entry.period}`),
         );
         if (!candidates.length) return;
         const cover = candidates[Math.floor(rand() * candidates.length)];
-        reliefBusy.add(`${cover.user_id}:${date.toISOString()}:${entry.period}`);
+        busy.add(`${cover.user_id}:${day}:${entry.period}`);
         weeklyCount[cover.user_id] += 1;
         reliefs.push({
           relief_id: reliefs.length + 1,
