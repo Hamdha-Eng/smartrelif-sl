@@ -4,6 +4,7 @@ import PlaceholderPage from './pages/PlaceholderPage';
 import LoginPlaceholder from './pages/LoginPlaceholder';
 import SchoolDataManagementPage from './features/master-data/SchoolDataManagementPage';
 import MasterTimetablePage from './features/timetable/MasterTimetablePage';
+import DailyAttendancePage from './features/attendance/DailyAttendancePage';
 
 /**
  * All routes in one place. Each teammate swaps their PlaceholderPage for the
@@ -16,7 +17,7 @@ export default function App() {
       <Route element={<AppLayout />}>
         <Route index element={<Navigate to="/registry/teachers" replace />} />
         <Route path="dashboard" element={<PlaceholderPage title="Dashboard" jira="SRSL-59 / SRSL-60" />} />
-        <Route path="attendance" element={<PlaceholderPage title="Daily Attendance" jira="SRSL-51" />} />
+        <Route path="attendance" element={<DailyAttendancePage />} />
         <Route path="relief" element={<PlaceholderPage title="Relief Assignments" jira="SRSL-59" />} />
         <Route path="timetable" element={<MasterTimetablePage />} />
         <Route path="registry" element={<Navigate to="/registry/teachers" replace />} />

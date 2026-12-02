@@ -17,20 +17,9 @@
  *   GET  /api/reliefs?from=&to=   -> { success, reliefs: Relief[] }
  */
 import { api, USE_MOCKS } from './api';
-import { createMockDatabase } from './mockData';
+import { db, delay, clone } from './mockStore';
 
-let mockDb = null;
-const db = () => (mockDb ??= createMockDatabase());
-
-/** For tests: start each test with fresh sample data. */
-export function resetMockDatabase(referenceDate) {
-  mockDb = createMockDatabase(referenceDate);
-}
-
-// Short delay so loading states are visible and behave like a real network.
-const delay = (ms = 250) => new Promise((r) => setTimeout(r, import.meta.env.MODE === 'test' ? 0 : ms));
-// structuredClone stops screens from mutating the "database" by accident.
-const clone = (value) => structuredClone(value);
+export { resetMockDatabase } from './mockStore';
 
 function withTeacherRelations(teacher) {
   const { attendances } = db();
