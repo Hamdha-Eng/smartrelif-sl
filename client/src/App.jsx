@@ -7,6 +7,7 @@ import MasterTimetablePage from './features/timetable/MasterTimetablePage';
 import DailyAttendancePage from './features/attendance/DailyAttendancePage';
 import DashboardPage from './features/relief/DashboardPage';
 import ReliefAssignmentsPage from './features/relief/ReliefAssignmentsPage';
+import TeacherWorkloadPage from './features/master-data/TeacherWorkloadPage';
 
 /**
  * All routes in one place. Each teammate swaps their PlaceholderPage for the
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="timetable" element={<MasterTimetablePage />} />
         <Route path="registry" element={<Navigate to="/registry/teachers" replace />} />
         <Route path="registry/:tab" element={<SchoolDataManagementPage />} />
+        <Route path="registry/teachers/:teacherId/workload" element={<TeacherWorkloadPage />} />
         <Route path="registry/import" element={<PlaceholderPage title="CSV Bulk Import" jira="SRSL-42" owner="S. M. Weerasingha" />} />
         <Route path="reports" element={<PlaceholderPage title="Reports & AI Insights" jira="SRSL-72" />} />
         <Route path="settings" element={<PlaceholderPage title="Settings" jira="a later sprint" />} />
